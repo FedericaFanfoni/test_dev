@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  password        String
+  name            String
+  imageUrl        String?
+  createdAt       DateTime         @default(now())
+  active          Boolean          @default(false)
+  secret2FA       String?
+  enabled2FA      Boolean          @default(false)
+  sessions        Session[]
+  temporaryTokens TemporaryToken[]
+  loginChallenges LoginChallenge[]
+  customer        Customer?
+  subscription    Subscription?
+}
+
+model Customer {
+  id         Int     @id @default(autoincrement())
+  customerId String  @unique
+  accountId  String  @unique
+  account    Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  accountId    String
+  refreshToken String   @unique
+  revoked      Boolean  @default(false)
+  userAgent    String?
+  ipAddress    String?
+  deviceName   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([expiresAt])
+  @@index([revoked, expiresAt])
+}
+
+model TemporaryToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  accountId String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model LoginChallenge {
+  id        String    @id @default(uuid())
+  accountId String
+  expiresAt DateTime
+  verified  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  otpCodes  OtpCode[]
+  account   Account   @relation(fields: [accountId], references: [id])
+}
+
+model OtpCode {
+  id          String         @id @default(uuid())
+  challengeId String
+  code        String
+  expiresAt   DateTime
+  used        Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  challenge   LoginChallenge @relation(fields: [challengeId], references: [id])
+
+  @@index([challengeId])
+}
+
+model Plan {
+  id            String         @id @default(uuid())
+  name          String // Pro
+  lookupKey     String         @unique // pro_monthly
+  interval      String? // month | year | null (free)
+  tier          String // free | basic | premium
+  isActive      Boolean        @default(true)
+  isPublic      Boolean        @default(true)
+  sortOrder     Int
+  subscriptions Subscription[]
+}
+
+enum SubscriptionStatus {
+  active
+  trialing
+  past_due
+  canceled
+  incomplete
+}
+
+model Subscription {
+  id                 String             @id @default(uuid())
+  accountId          String             @unique
+  account            Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  planId             String
+  plan               Plan               @relation(fields: [planId], references: [id])
+  subscriptionId     String?
+  priceId            String?
+  status             SubscriptionStatus
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime?
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  trialEnd           DateTime?
+  canceledAt         DateTime?
+  endedAt            DateTime?
+}

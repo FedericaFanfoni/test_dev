@@ -1,0 +1,57 @@
+import { HttpError } from "./HttpError";
+import Stripe from "stripe";
+
+export class ConflictError extends HttpError {
+  constructor(message = "Conflict", details?: any) {
+    super(409, message, details);
+  }
+};
+
+export class BadRequestError extends HttpError {
+  constructor(message = "Bad Request", details?: any) {
+    super(400, message, details);
+  }
+};
+
+export class UnauthorizedError extends HttpError {
+  constructor(message = "Unauthorized", details?: any) {
+    super(401, message, details);
+  }
+};
+
+export class NotFoundError extends HttpError {
+  constructor(message = "Not Found", details?: any) {
+    super(404, message, details);
+  }
+};
+
+export class ForbiddenError extends HttpError {
+  constructor(message = "Forbidden", details?: any) {
+    super(403, message, details);
+  }
+};
+
+export class InternalServerError extends HttpError {
+  constructor(message = "Internal Server Error", details?: any) {
+    super(500, message, details);
+  }
+};
+
+export class StripeHttpError extends HttpError {
+  stripeType?: string;
+  stripeCode?: string;
+  stripeRequestId?: string;
+
+  constructor(
+    status: number,
+    message: string,
+    stripeError?: Stripe.errors.StripeError
+  ) {
+    super(status, message);
+
+    this.name = "StripeHttpError";
+    this.stripeType = stripeError?.type;
+    this.stripeCode = stripeError?.code;
+    this.stripeRequestId = stripeError?.requestId;
+  }
+};

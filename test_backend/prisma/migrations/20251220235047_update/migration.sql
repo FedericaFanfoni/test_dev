@@ -1,0 +1,17 @@
+/*
+  Warnings:
+
+  - Added the required column `planId` to the `Subscription` table without a default value. This is not possible if the table is not empty.
+
+*/
+-- AlterTable
+ALTER TABLE "Plan" ALTER COLUMN "interval" DROP NOT NULL;
+
+-- AlterTable
+ALTER TABLE "Subscription" ADD COLUMN     "planId" TEXT NOT NULL,
+ALTER COLUMN "subscriptionId" DROP NOT NULL,
+ALTER COLUMN "priceId" DROP NOT NULL,
+ALTER COLUMN "currentPeriodEnd" DROP NOT NULL;
+
+-- AddForeignKey
+ALTER TABLE "Subscription" ADD CONSTRAINT "Subscription_planId_fkey" FOREIGN KEY ("planId") REFERENCES "Plan"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
