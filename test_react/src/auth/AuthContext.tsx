@@ -11,9 +11,10 @@ export type AuthContextType = {
   accessToken: string | null;
   setAccessToken: (accessToken: string) => void;
   isAuthenticated: boolean;
-  isLoading: boolean | undefined;
+  isReady: boolean | undefined;
   setSession: (data: { accessToken: string; account: AuthAccount }) => void;
   logout: () => void;
+  ensureReady: () => Promise<void>
 };
 
 export type AuthResponse = {
@@ -23,6 +24,10 @@ export type AuthResponse = {
 
 export type BootstrapResponse = {
   accessToken: string;
+};
+
+export type SessionResponse = {
+ authenticated: boolean;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);

@@ -1,5 +1,9 @@
 import * as authApi from "@/api/auth";
-import { AuthResponse, BootstrapResponse } from "@/auth/AuthContext";
+import {
+  AuthResponse,
+  BootstrapResponse,
+  SessionResponse,
+} from "@/auth/AuthContext";
 import { VerifyRequest } from "@/models/auth.type";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -67,7 +71,11 @@ export const useVerifyOtp = () => {
 export const useSessionStatus = () => {
   return useQuery({
     queryKey: authKeys.session,
-    queryFn: authApi.sessionStatus,
+    queryFn: async (): Promise<SessionResponse> => {
+      const res = await authApi.sessionStatus();
+      const { authenticated } = res.data;
+      return authenticated;
+    },
     retry: false,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -77,7 +85,8 @@ export const useSessionStatus = () => {
 // refresh token
 export const useBootstrapAuth = (
   onSuccess?: (data: BootstrapResponse) => void,
-  onError?: () => void
+  onError?: () => void,
+  onSettled?: () => void,
 ) => {
   return useMutation({
     mutationFn: async (): Promise<BootstrapResponse> => {
@@ -92,6 +101,7 @@ export const useBootstrapAuth = (
     },
     onSuccess,
     onError,
+    onSettled
   });
 };
 

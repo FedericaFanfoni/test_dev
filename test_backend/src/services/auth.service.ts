@@ -24,7 +24,7 @@ import {
   hashToken,
 } from "../utils/jwt";
 import { Messages } from "../utils/messages";
-import { generateOTP } from "../utils/otp";
+import { generateOTP, compareOtp } from "../utils/otp";
 import { getMailer } from "./email.service";
 import {
   createSessionExpiration,
@@ -248,8 +248,14 @@ export class AuthService {
     const otpRecord = await otpCodeRepository.findValidByChallengeId(
       challengeId
     );
-
+    
     if (!otpRecord) {
+      throw new UnauthorizedError(Messages.OTP_INVALID);
+    }
+
+    const isValid = await compareOtp(otp, otpRecord.code);
+
+    if (!isValid) {
       throw new UnauthorizedError(Messages.OTP_INVALID);
     }
 
@@ -305,8 +311,8 @@ export class AuthService {
         imageUrl: account.imageUrl,
         createdAt: account.createdAt,
         active: account.active,
-        enabled2FA: account.enabled2FA
-      }
+        enabled2FA: account.enabled2FA,
+      },
     };
   }
 

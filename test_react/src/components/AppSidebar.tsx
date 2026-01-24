@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Calendar, Home, Inbox, Search, Settings, LogOut } from "lucide-react";
 import {
   Sidebar,
@@ -10,7 +11,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/auth/AuthContext";
-import { router } from "@/router";
 import { toast } from "sonner";
 
 const items = [
@@ -47,13 +47,13 @@ const items = [
 ];
 
 export function AppSidebar() {
+  const navigate = useNavigate();
   const { logout } = useAuth();
 
   const handleLogout = () => {
     try {
       logout();
-      console.log("Navigate")
-      router.navigate({ to: "/login" });
+      navigate("/login", {replace: true});
     } catch {
       toast.error("Si è verificato un errore.");
     }

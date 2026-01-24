@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AuthContext,
   AuthAccount,
@@ -15,10 +15,12 @@ import {
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [account, setAccount] = useState<AuthAccount | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState<boolean>(false);
+
+  const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
 
   const logoutMutation = useLogout();
-  const { data: sessionStatus, isLoading: isLoadingStatus } =
-    useSessionStatus();
+  const sessionStatus = useSessionStatus();
 
   const bootstrapAuth = useBootstrapAuth(
     ({ accessToken }: BootstrapResponse) => {
@@ -27,7 +29,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     () => {
       setAccessToken(null);
       setAccount(null);
-    }
+    },
   );
 
   const setSession = ({ accessToken, account }: AuthResponse) => {
@@ -41,26 +43,44 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setAccount(null);
   };
 
-  useEffect(() => {
-    if (isLoadingStatus) return;
+  const bootstrap = async () => {
+    try {
+      const { data: authenticated } = await sessionStatus.refetch();
 
-    if (sessionStatus?.authenticated) {
-      bootstrapAuth.mutate();
+      if (!authenticated) {
+        return;
+      }
+
+      const { accessToken } = await bootstrapAuth.mutateAsync();
+      setAccessToken(accessToken);
+    } catch {
+      setAccessToken(null);
+      setAccount(null);
+    } finally {
+      setIsReady(true);
     }
-  }, [isLoadingStatus, sessionStatus?.authenticated]);
+  };
 
-  const isLoading =
-    isLoadingStatus ||
-    (sessionStatus?.authenticated && bootstrapAuth.isPending);
+  const ensureReady = () => {
+    if (!bootstrapPromiseRef.current) {
+      bootstrapPromiseRef.current = bootstrap();
+    }
+    return bootstrapPromiseRef.current;
+  };
+
+  useEffect(() => {
+    ensureReady();
+  }, []);
 
   const value: AuthContextType = {
     account,
     accessToken,
     setAccessToken,
     isAuthenticated: Boolean(accessToken),
-    isLoading,
+    isReady,
     setSession,
     logout,
+    ensureReady,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

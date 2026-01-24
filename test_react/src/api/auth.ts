@@ -27,7 +27,7 @@ export const verifyOtp = async (data: VerifyRequest) => {
 
 export const sessionStatus = async () => {
   const res = await api.get("/auth/session");
-  return res.data as { authenticated: boolean };
+  return res.data;
 };
 
 export const refresh = async () => {
