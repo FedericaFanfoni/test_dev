@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SignupInput } from "@/models/auth.type";
-import { registerSchema } from "shared-schemas";
+import { registerSchema } from "@/schemas/auth.schema";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";

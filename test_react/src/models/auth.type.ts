@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { registerSchema, loginSchema, otpSchema as verifySchema } from "shared-schemas";
+import { registerSchema, loginSchema, otpSchema as verifySchema } from "@/schemas/auth.schema";
 
 export const otpSchema = z.object({
     otp: z

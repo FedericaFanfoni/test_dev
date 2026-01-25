@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useLogin, useVerifyOtp } from "@/queries/auth.queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "shared-schemas";
+import { loginSchema } from "@/schemas/auth.schema";
 import { LoginInput, OtpInput, otpSchema } from "@/models/auth.type";
 import { FormField } from "@/components/FormField";
 import { Button } from "@/components/ui/button";

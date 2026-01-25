@@ -48,7 +48,6 @@
     "nodemailer": "^7.0.10",
     "pg": "^8.16.3",
     "qrcode": "^1.5.4",
-    "shared-schemas": "file:../shared_schemas",
     "speakeasy": "^2.0.0",
     "stripe": "^20.0.0",
     "zod": "^3.25.76"

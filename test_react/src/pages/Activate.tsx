@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { activateSchema } from "shared-schemas";
+import { activateSchema } from "@/schemas/auth.schema";
 import { useActivate } from "@/queries/auth.queries";
 
 

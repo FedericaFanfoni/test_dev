@@ -4,11 +4,15 @@ export enum Messages {
   LOGIN_OK = "Login ok",
   LOGOUT_OK = "Logout ok",
   PASSWORD_INVALID = "Invalid password",
+  NAME_REQUIRED = "Name required",
+  EMAIL_REQUIRED = "Email required",
+  PASSWORD_REQUIRED = "Password required",
 
   // OTP
   OTP_SENT = "OTP sent",
   OTP_INVALID = "Invalid OTP",
   OTP_EXPIRED = "OTP expired",
+  OTP_REQUIRED = "OTP is required",
   OTP_SEND_FAILED = "Failed to send OTP",
   OTP_ALREADY_USED = "OTP already used",
   CHALLENGE_INVALID = "Invalid challend",

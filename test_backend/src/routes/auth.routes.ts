@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller";
 import { validateBodyRequest } from "../middleware/validate.middleware";
-import { loginSchema, otpSchema, registerSchema } from "shared-schemas";
+import { loginSchema, otpSchema,registerSchema } from "../schemas/auth.schema";
 
 const router = Router();
 

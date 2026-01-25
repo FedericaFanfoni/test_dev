@@ -1,11 +1,10 @@
 import { z } from "zod";
 import {
-  Messages,
   EMAIL_REGEX,
   OTP_REGEX,
   PASSWORD_REGEX,
   TOKEN_REGEX
-} from "../utils/index.js";
+} from "../utils/regex";
 
 export const registerSchema = z.object({
   email: z
