@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { Calendar, Home, Inbox, Search, Settings, LogOut } from "lucide-react";
 import {
   Sidebar,
@@ -10,13 +11,30 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/auth/AuthContext";
+import { useMe, useUploadProfileImage } from "@/queries/account.queries";
 import { toast } from "sonner";
+import { Button } from "./ui/button";
+
+type ProfileImageForm = {
+  profileImage: FileList;
+};
 
 const items = [
   {
     title: "Home",
-    url: "#",
+    url: "/dashboard",
     icon: Home,
   },
   {
@@ -36,7 +54,7 @@ const items = [
   },
   {
     title: "Settings",
-    url: "#",
+    url: "/settings",
     icon: Settings,
   },
   {
@@ -48,15 +66,30 @@ const items = [
 
 export function AppSidebar() {
   const navigate = useNavigate();
+  const uploadMutation = useUploadProfileImage();
+  const { data: user } = useMe();
   const { logout } = useAuth();
+  const { register, handleSubmit, reset } = useForm<ProfileImageForm>();
 
   const handleLogout = () => {
     try {
       logout();
-      navigate("/login", {replace: true});
+      navigate("/login", { replace: true });
     } catch {
       toast.error("Si è verificato un errore.");
     }
+  };
+
+  const onSubmit = (data: ProfileImageForm) => {
+    console.log(data);
+    const file = data.profileImage?.[0];
+    if (!file) return;
+    uploadMutation.mutate(file, {
+      onSuccess: () => {
+        reset();
+        toast.success("Immagine profilo aggiornata");
+      },
+    });
   };
 
   return (
@@ -80,6 +113,49 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
+            <div className="w-full flex justify-center py-2">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Avatar>
+                    <AvatarImage
+                      src={user?.imageUrl ?? "https://github.com/shadcn.png"}
+                    />
+                    <AvatarFallback>CN</AvatarFallback>
+                  </Avatar>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-106.25">
+                  <form onSubmit={handleSubmit(onSubmit)}>
+                    <DialogHeader>
+                      <DialogTitle>Immagine profilo</DialogTitle>
+                      <DialogDescription>
+                        Scegli una nuova immagine del profilo
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-2 mb-3 border-2 border-amber-200">
+                      <input
+                        id="profileImage"
+                        type="file"
+                        accept="image/*"
+                        {...register("profileImage", { required: true })}
+                      />
+                    </div>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button
+                          variant="outline"
+                          disabled={uploadMutation.isPending}
+                        >
+                          Annulla
+                        </Button>
+                      </DialogClose>
+                      <Button type="submit" disabled={uploadMutation.isPending}>
+                        {uploadMutation.isPending ? "Caricamento..." : "Salva"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </div>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

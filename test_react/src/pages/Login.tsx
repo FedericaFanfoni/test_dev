@@ -36,23 +36,23 @@ function Login() {
   });
 
   const onLoginSubmit: SubmitHandler<LoginInput> = async (data) => {
-      const { email, password } = data as LoginInput;
-      const res = await loginMutation.mutateAsync({ email, password });
-      const { requires2FA, challengeId } = res.data;
-      if (requires2FA) {
-        setChallengeId(challengeId);
-        setStep("otp");
-      }
+    const { email, password } = data as LoginInput;
+    const res = await loginMutation.mutateAsync({ email, password });
+    const { requires2FA, challengeId } = res.data;
+    if (requires2FA) {
+      setChallengeId(challengeId);
+      setStep("otp");
+    }
   };
 
   const onOtpSubmit: SubmitHandler<OtpInput> = async (data) => {
-      const { otp } = data as OtpInput;
-      const sessionData = await verifyOtpMutation.mutateAsync({
-        challengeId,
-        otp,
-      });
-      setSession(sessionData);
-      navigate("/", { replace: true });
+    const { otp } = data as OtpInput;
+    const sessionData = await verifyOtpMutation.mutateAsync({
+      challengeId,
+      otp,
+    });
+    setSession(sessionData);
+    navigate("/", { replace: true });
   };
 
   return (
@@ -104,14 +104,18 @@ function Login() {
             </form>
           )}
           {step === "otp" && (
-            <form onSubmit={otpForm.handleSubmit(onOtpSubmit)}>
+            <form
+              noValidate
+              onSubmit={otpForm.handleSubmit(onOtpSubmit)}
+              className="space-y-4"
+            >
               <FormField
                 control={otpForm.control}
                 name="otp"
                 label="Codice OTP"
                 type="text"
               />
-                            <Button
+              <Button
                 type="submit"
                 disabled={otpForm.formState.isSubmitting}
                 className="w-full h-10.5 rounded bg-black px-4 py-2 text-white disabled:opacity-50"

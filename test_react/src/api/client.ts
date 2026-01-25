@@ -1,4 +1,5 @@
 import axios from "axios";
+import { authToken } from "./authToken";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -17,3 +18,13 @@ api.interceptors.response.use(
     throw err;
   }
 );
+
+api.interceptors.request.use(config => {
+  const token = authToken.get();
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});

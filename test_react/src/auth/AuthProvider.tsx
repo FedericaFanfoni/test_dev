@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AuthContext,
   AuthAccount,
@@ -11,13 +11,12 @@ import {
   useLogout,
   useSessionStatus,
 } from "../queries/auth.queries";
+import { authToken } from "@/api/authToken";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [account, setAccount] = useState<AuthAccount | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isReady, setIsReady] = useState<boolean>(false);
-
-  const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const logoutMutation = useLogout();
   const sessionStatus = useSessionStatus();
@@ -45,31 +44,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const bootstrap = async () => {
     try {
-      const { data: authenticated } = await sessionStatus.refetch();
+      setIsLoading(true);
+
+      const res = await sessionStatus.refetch();
+      const authenticated = res.data?.authenticated === true;
 
       if (!authenticated) {
+        setAccessToken(null);
+        setAccount(null);
         return;
       }
 
       const { accessToken } = await bootstrapAuth.mutateAsync();
+      authToken.set(accessToken);
       setAccessToken(accessToken);
     } catch {
+      authToken.set(null);
       setAccessToken(null);
       setAccount(null);
     } finally {
-      setIsReady(true);
+      setIsLoading(false);
     }
-  };
-
-  const ensureReady = () => {
-    if (!bootstrapPromiseRef.current) {
-      bootstrapPromiseRef.current = bootstrap();
-    }
-    return bootstrapPromiseRef.current;
   };
 
   useEffect(() => {
-    ensureReady();
+    bootstrap();
   }, []);
 
   const value: AuthContextType = {
@@ -77,10 +76,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     accessToken,
     setAccessToken,
     isAuthenticated: Boolean(accessToken),
-    isReady,
+    isLoading,
     setSession,
     logout,
-    ensureReady,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

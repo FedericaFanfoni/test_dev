@@ -13,13 +13,10 @@ export const authKeys = {
   session: ["auth", "session"] as const,
 };
 
-export const useMe = () => {
-  return useQuery({
-    queryKey: authKeys.me,
-    queryFn: authApi.me,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
+export type ErrorResponse = {
+  status: number;
+  message: string;
+  errors?: unknown;
 };
 
 export const useSignup = () => {
@@ -72,9 +69,18 @@ export const useSessionStatus = () => {
   return useQuery({
     queryKey: authKeys.session,
     queryFn: async (): Promise<SessionResponse> => {
-      const res = await authApi.sessionStatus();
-      const { authenticated } = res.data;
-      return authenticated;
+      try {
+        const res = await authApi.sessionStatus();
+        const { authenticated } = res.data;
+        return { authenticated };
+      } catch (err: unknown) {
+        const { status } = err as ErrorResponse;
+        if (status === 401) {
+          return { authenticated: false };
+        }
+
+        throw err;
+      }
     },
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -101,7 +107,7 @@ export const useBootstrapAuth = (
     },
     onSuccess,
     onError,
-    onSettled
+    onSettled,
   });
 };
 

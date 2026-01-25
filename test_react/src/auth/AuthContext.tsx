@@ -11,10 +11,9 @@ export type AuthContextType = {
   accessToken: string | null;
   setAccessToken: (accessToken: string) => void;
   isAuthenticated: boolean;
-  isReady: boolean | undefined;
+  isLoading: boolean;
   setSession: (data: { accessToken: string; account: AuthAccount }) => void;
   logout: () => void;
-  ensureReady: () => Promise<void>
 };
 
 export type AuthResponse = {
