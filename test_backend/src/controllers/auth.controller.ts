@@ -23,19 +23,19 @@ export class AuthController {
 
       return sendResponse(
         res,
-        ResponseBuilder.success(201, Messages.REGISTER_OK)
+        ResponseBuilder.success(201, Messages.REGISTER_OK),
       );
     } catch (err: unknown) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, err)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, err),
       );
     }
   }
@@ -48,7 +48,7 @@ export class AuthController {
     if (!token) {
       return sendResponse(
         res,
-        ResponseBuilder.error(400, Messages.TOKEN_NOT_FOUND)
+        ResponseBuilder.error(400, Messages.TOKEN_NOT_FOUND),
       );
     }
 
@@ -58,33 +58,33 @@ export class AuthController {
 
       return sendResponse(
         res,
-        ResponseBuilder.success(200, Messages.ACCOUNT_ACTIVATED)
+        ResponseBuilder.success(200, Messages.ACCOUNT_ACTIVATED),
       );
     } catch (err: any) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       if (err.name === "TokenExpiredError") {
         return sendResponse(
           res,
-          ResponseBuilder.error(400, Messages.LINK_EXPIRED)
+          ResponseBuilder.error(400, Messages.LINK_EXPIRED),
         );
       }
 
       if (err.name === "JsonWebTokenError") {
         return sendResponse(
           res,
-          ResponseBuilder.error(400, Messages.TOKEN_INVALID)
+          ResponseBuilder.error(400, Messages.TOKEN_INVALID),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR),
       );
     }
   }
@@ -95,7 +95,7 @@ export class AuthController {
     try {
       const { requires2FA, challengeId } = await authService.login(
         email,
-        password
+        password,
       );
 
       return sendResponse(
@@ -103,19 +103,19 @@ export class AuthController {
         ResponseBuilder.success(200, Messages.OTP_SENT, {
           requires2FA,
           challengeId,
-        })
+        }),
       );
     } catch (err: any) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, err)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, err),
       );
     }
   }
@@ -129,7 +129,7 @@ export class AuthController {
         challengeId,
         otp,
         userAgent,
-        ipAddress
+        ipAddress,
       );
       const { accessToken, refreshToken, account } = session;
 
@@ -146,19 +146,19 @@ export class AuthController {
         ResponseBuilder.success(200, Messages.SESSION_CREATED, {
           accessToken,
           account,
-        })
+        }),
       );
     } catch (err: any) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, err)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, err),
       );
     }
   }
@@ -169,7 +169,9 @@ export class AuthController {
     if (!token) {
       return sendResponse(
         res,
-        ResponseBuilder.error(401, Messages.TOKEN_MISSING)
+        ResponseBuilder.error(401, Messages.TOKEN_MISSING, {
+          authenticated: false,
+        }),
       );
     }
 
@@ -180,24 +182,21 @@ export class AuthController {
       const response = await authService.getSession(
         token,
         userAgent,
-        ipAddress
+        ipAddress,
       );
 
-      return sendResponse(
-        res,
-        ResponseBuilder.success(200, "", response)
-      );
+      return sendResponse(res, ResponseBuilder.success(200, "", response));
     } catch (err: any) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, err)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, err),
       );
     }
   }
@@ -208,7 +207,7 @@ export class AuthController {
     if (!token) {
       return sendResponse(
         res,
-        ResponseBuilder.error(401, Messages.TOKEN_MISSING)
+        ResponseBuilder.error(401, Messages.TOKEN_MISSING),
       );
     }
 
@@ -219,24 +218,24 @@ export class AuthController {
         res,
         ResponseBuilder.success(200, Messages.TOKEN_CREATED, {
           accessToken: newAccessToken,
-        })
+        }),
       );
     } catch (err: any) {
       if (err instanceof HttpError) {
         return sendResponse(
           res,
-          ResponseBuilder.error(err.status, err.message, err.details)
+          ResponseBuilder.error(err.status, err.message, err.details),
         );
       }
 
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, err)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, err),
       );
     }
   }
 
-/*   async generate2FA(req: Request, res: Response) {
+  /*   async generate2FA(req: Request, res: Response) {
     try {
       const { qrCode } = await twoFAService.generate2FA(req.account!.id);
 
@@ -305,16 +304,15 @@ export class AuthController {
 
       return sendResponse(
         res,
-        ResponseBuilder.success(200, Messages.LOGOUT_OK)
+        ResponseBuilder.success(200, Messages.LOGOUT_OK),
       );
     } catch (error) {
       return sendResponse(
         res,
-        ResponseBuilder.error(500, Messages.SERVER_ERROR, error)
+        ResponseBuilder.error(500, Messages.SERVER_ERROR, error),
       );
     }
   }
-  
 }
 
 export const authController = new AuthController();
